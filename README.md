@@ -57,9 +57,17 @@ Codex 用户也可以直接发送以下请求。
 
 ## 使用
 
-新开一个会话，直接说明任务即可。是否自动调用取决于客户端、任务描述和当前指令。要让助手在出现需求冲突、验证失败或反复修改时主动考虑这套规则，可以把[示例](examples/AGENTS.md)追加到当前客户端的指令文件。安装包不会改动已有配置。
+新开一个会话，直接说明任务即可。是否自动调用取决于客户端、任务描述和当前指令。建议同时使用[简短的触发规则](examples/AGENTS.md)。Claude Code 用户可以把示例单独保存为 `~/.claude/rules/adaptive-workflow.md`，其他客户端可将其追加到对应的指令文件。升级时检查旧规则，避免重复添加。安装包不会改动已有配置。
 
 各客户端的检查方法、可选规则路径与重复安装排查见[兼容性说明](docs/compatibility.md)。
+
+## 与其他技能配合
+
+如果本机已经安装 [Matt Pocock 的技能](https://github.com/mattpocock/skills)，助手可以在需要时选用 `diagnosing-bugs`、`prototype`、`tdd` 或 `grilling`。例如，重复发生的导入错误适合先做最小复现。只改一个标签通常用不到这些步骤。
+
+[Pstack](https://github.com/cursor/plugins/tree/main/pstack) 的 `reframe` 和 `sharpen` 由用户手动启动。日常工作中，助手会先用简短的例子解释术语、补充验收条件。需要完整工作流时，可以使用原插件提供的命令。
+
+安装包只包含本项目的文件。第三方技能可选，是否调用还取决于客户端权限和任务要求。详见[外部技能衔接](skills/adaptive-workflow/references/companions.md)。
 
 ## 本地经验库
 
