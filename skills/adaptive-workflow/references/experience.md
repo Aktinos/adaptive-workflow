@@ -11,15 +11,27 @@
 
 ## 实际操作
 
-脚本是本技能目录的 `scripts/experience.py`，要求 Python 3.9+ 标准库。以下命令从本技能目录运行，或使用脚本绝对路径。不要复制脚本到项目或读取项目里的同名脚本。正常运行使用当前 CODEX_HOME，数据库在其下的 `adaptive-workflow/experience.sqlite3`，不随技能压缩包导出。仅首次新增才创建。以本地明文保存，无后台进程。
+脚本是本技能目录的 `scripts/experience.py`，使用 Python 3.9+ 标准库。以下命令从本技能目录运行，实际调用优先使用本技能脚本的绝对路径。首次新增时才创建数据库。明文保存在本地，无后台进程。
+
+按当前客户端选用同一组参数。每个目录下的库文件都叫 `adaptive-workflow/experience.sqlite3`。不同客户端默认分开保存。同一客户端的不同项目共用一份库。
+
+| 客户端 | 子命令前的参数 | 数据根目录 |
+| --- | --- | --- |
+| Codex | `--client codex` | `CODEX_HOME` 或 `~/.codex`，沿用 2.0 的库 |
+| Claude Code | `--client claude` | `CLAUDE_CONFIG_DIR` 或 `~/.claude` |
+| Google Antigravity IDE 和 CLI | `--client antigravity` | `~/.gemini` |
+| DeepSeek Harness | `--client dsh` | `DSH_HOME` 或 `~/.dsh` |
+
+下面以 Codex 为例，在其他客户端替换 `--client codex`。用 `where` 检查实际路径，它不会打开或创建数据库。若路径与当前客户端不符，暂停存取，先核对配置。不要把一个客户端的经验复制到另一个客户端。参数用于选库，不构成系统级访问控制。
 
 1. 先 `list --all` 查已停用和现有条目，必要时用 `list --match 关键词` 缩小范围，再 `show 条目名`。同义合并，不因措辞变化创建重复条目。已停用的方法不要换名重新添加。
 2. 方法有适用条件、动作、例外、可重复的验收和去标识的实测依据。键为小写英文字母开头，可用数字和短横线。字段上限依次为 100、260、160、200、160 字符。只用精简的单行文字。以下为语法示例，不要照抄示例数据。
 
 ```text
-python -I -X utf8 scripts/experience.py list --all
-python -I -X utf8 scripts/experience.py add keep-id-text --kind method --when "表格往返导入，标识符可能带前导零" --action "在解析前指定标识列为文本" --except-if "用于计算的数值列" --verify "对照导出前后的字符和长度" --basis "默认推断丢失前导零，显式文本往返保留"
-python -I -X utf8 scripts/experience.py show keep-id-text
+python -I -X utf8 scripts/experience.py --client codex where
+python -I -X utf8 scripts/experience.py --client codex list --all
+python -I -X utf8 scripts/experience.py --client codex add keep-id-text --kind method --when "表格往返导入，标识符可能带前导零" --action "在解析前指定标识列为文本" --except-if "用于计算的数值列" --verify "对照导出前后的字符和长度" --basis "默认推断丢失前导零，显式文本往返保留"
+python -I -X utf8 scripts/experience.py --client codex show keep-id-text
 ```
 
 3. 更新使用 `update 条目名 --rev 当前版本号` 加与新增相同的全部字段。先读取原文，保留仍有效的边界。只有新证据足以修正通用方法时更新。局部例外只在当地处理。证据推翻旧方法且无可靠替代时停用并说明。版本冲突先重读，勿强行覆盖。

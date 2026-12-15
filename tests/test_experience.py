@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,10 +25,15 @@ class ExperienceTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name).resolve() / "测试 user"
 
-    def invoke(self, *args):
+    def invoke(self, *args, script=SCRIPT, overrides=None):
+        profile = self.home.parent / "user"
+        isolated = dict(HOME=str(profile), USERPROFILE=str(profile),
+                        CODEX_HOME=str(self.home),
+                        DSH_HOME=str(profile / ".dsh"),
+                        CLAUDE_CONFIG_DIR=str(profile / ".claude"))
         return subprocess.run(
-            [sys.executable, "-I", "-X", "utf8", str(SCRIPT), *args],
-            env={**os.environ, "CODEX_HOME": str(self.home)},
+            [sys.executable, "-I", "-X", "utf8", str(script), *args],
+            env={**os.environ, **isolated, **(overrides or {})},
             capture_output=True, encoding="utf-8", timeout=15,
         )
 
@@ -42,6 +48,46 @@ class ExperienceTest(unittest.TestCase):
     def test_reads_do_not_create_storage(self):
         self.assertEqual(self.ok("list"), [])
         self.assertFalse(self.home.exists())
+
+    def test_same_key_in_different_clients(self):
+        for client in ("codex", "claude", "dsh", "antigravity"):
+            args = ("--client", client)
+            self.assertEqual(self.ok(*args, "list"), [])
+            self.ok(*args, "add", KEY, *FIELDS, client)
+        for client in ("codex", "claude", "dsh", "antigravity"):
+            self.assertEqual(self.ok("--client", client, "show", KEY)["basis"], client)
+
+    def test_v2_codex_data_stays_in_place(self):
+        prior = self.create()
+        self.assertEqual(self.ok("--client", "codex", "show", KEY), prior)
+        self.assertEqual(self.ok("--client", "dsh", "list"), [])
+
+    def test_client_directory_overrides(self):
+        for client, var in [("codex", "CODEX_HOME"), ("claude", "CLAUDE_CONFIG_DIR"),
+                            ("dsh", "DSH_HOME")]:
+            location = self.home.parent / f"自定义 {client}"
+            cmd = ("--client", client, "where")
+            result = self.invoke(*cmd, overrides={var: str(location)})
+            self.assertEqual(Path(json.loads(result.stdout)["database"]).parents[1], location)
+            self.assertFalse(location.exists())
+            self.assertNotEqual(self.invoke(*cmd, overrides={var: "relative"}).returncode, 0)
+
+    def test_installed_skill_directories(self):
+        for directory, client in [(".claude", "claude"), (".dsh", "dsh"),
+                                  (".gemini/config", "antigravity"),
+                                  (".codex", "codex"), (".agents", None)]:
+            dest = self.home.parent / directory / "skills" / "adaptive-workflow"
+            shutil.copytree(SCRIPT.parents[1], dest)
+            script = dest / "scripts" / "experience.py"
+            actual = self.invoke("where", script=script)
+            if client:
+                self.assertEqual(json.loads(actual.stdout), self.ok("--client", client, "where"))
+            else:
+                self.assertNotEqual(actual.returncode, 0)
+                self.assertIn("--client", actual.stderr)
+                for name in ("codex", "claude", "dsh", "antigravity"):
+                    explicit = self.invoke("--client", name, "where", script=script)
+                    self.assertEqual(json.loads(explicit.stdout), self.ok("--client", name, "where"))
 
     def test_cross_process_and_separate_home(self):
         entry = self.create()

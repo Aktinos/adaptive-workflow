@@ -11,12 +11,22 @@ import unicodedata
 FIELDS = ("when", "action", "except_if", "verify", "basis")
 LIMITS = (100, 260, 160, 200, 160)
 KEY = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+CLIENTS = {
+    "codex": ("CODEX_HOME", ".codex"),
+    "claude": ("CLAUDE_CONFIG_DIR", ".claude"),
+    "antigravity": (None, ".gemini"),
+    "dsh": ("DSH_HOME", ".dsh"),
+}
+
 UNSAFE = re.compile(r"(?i)(?:https?://|[a-z]:[\\/]|\\\\|/(?:home|users|mnt|var|etc)/|\S+@\S+\.\w+|-----BEGIN|\b(?:sk-|gh[pousr]_|AKIA)[a-z0-9_-]{10,}|(?:token|password|passwd|api[_ -]?key|密钥|密码)\s*[:=]|[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069])")
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client", choices=CLIENTS,
+                        help="Client whose local experience store to use")
     sub = parser.add_subparsers(dest="op", required=True)
+    sub.add_parser("where", help="Show the selected database path without opening it")
     listing = sub.add_parser("list")
     listing.add_argument("--all", action="store_true", help="include disabled records")
     listing.add_argument("--match", default="")
@@ -50,11 +60,40 @@ def entry(row):
                 active=bool(row["active"]), **json.loads(row["body"]))
 
 
-def run(args):
-    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
+def database_path(client):
+    # A shared .agents skill can be opened by several hosts. Never guess there.
+    if client is None:
+        base = Path(__file__).resolve().parents[3]
+        if base.name == ".agents":
+            raise ValueError("Shared skill directory: specify --client before the command")
+        names = {folder: key for key, (_, folder) in CLIENTS.items()}
+        if base.name in names:
+            client = names[base.name]
+        elif base.parent.name == ".gemini" and base.name in (
+                "config", "antigravity", "antigravity-cli"):
+            client = "antigravity"
+        elif base.name == ".agent":
+            client = "antigravity"
+        else:
+            # Legacy v2.0 installations and the standalone CLI default to Codex.
+            client = "codex"
+            for key, (var, _) in CLIENTS.items():
+                configured = os.environ.get(var) if var else None
+                if configured and Path(configured).expanduser().resolve() == base:
+                    client = key
+                    break
+    variable, folder = CLIENTS[client]
+    override = os.environ.get(variable) if variable else None
+    home = Path(override or Path.home() / folder).expanduser()
     if not home.is_absolute():
-        raise ValueError("CODEX_HOME must be absolute")
-    path = home / "adaptive-workflow" / "experience.sqlite3"
+        raise ValueError(f"{variable or folder} must be absolute")
+    return home / "adaptive-workflow" / "experience.sqlite3"
+
+
+def run(args):
+    path = database_path(args.client)
+    if args.op == "where":
+        return {"database": str(path)}
     writing = args.op not in ("list", "show")
     values = data_for(args) if args.op in ("add", "update") else None
     if not path.exists() and args.op != "add":
