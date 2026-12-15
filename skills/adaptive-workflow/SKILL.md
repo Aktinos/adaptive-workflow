@@ -1,11 +1,20 @@
 ---
 name: adaptive-workflow
-description: 遇到“想做一个”“两个要求冲突”“先试试看”“又错了”“以后别再犯”时主动调用。适用于建模缺参考、动效反馈、术语和需求重写、原型选择、数据口径、导入异常、修复验证、预算分工、交接、记录经验或限定个人偏好范围。Clarify, prototype, verify and reuse. Skip simple edits, direct answers and conversions.
+description: 3D 建模、Blender/CAD、网格与装配、编程调试、物理模拟、仿真收敛及工程验证时主动调用。也适用于缺参考、视觉反馈、术语和需求重写、原型选择、指标口径、预算分工、交接与重复纠正。Verify 3D models, software and simulations. Skip one-step edits, conversions and direct answers.
 ---
 
 # 主动协作与验证
 
 把握一个判断：用户现在需要一份成品、一次选择，还是一个能说明问题的实验？从当前需求和已有材料判断，不让用户先学术语或填问卷。遵守当前指示、权限和项目约定。
+
+## 建模、开发与仿真
+
+先确定交付物和一种能发现错误的独立检查。遇到几何、单位、装配、多物理量、步长、网格或稳定性问题，按需读 [工程检查](references/engineering.md)。如果用户只在讨论思路，直接用已知条件分析，别先扫描目录。
+
+- **建模**。展示、装配和仿真对几何的要求不同。明确单位、坐标原点和参考方向。先看轮廓和主尺寸，再查拓扑、孔位或运动范围。把导出物读回来验证。只看两端姿态不能断言全程无干涉。
+- **开发**。找公开接口及调用方，用最小输入复现，再改动、复测、检查相邻场景。尽量沿用项目测试入口，写成可重跑的小测试，保留原断言。不要为了通过一组样例重写现有库。
+- **仿真**。先核对目标量、单位、初边值、物性和方程适用范围。关键条件缺失时先给有依据的条件式或最小问题，不先选定经验公式。用量纲、解析解、极限、守恒或独立基准复核，再看网格或时间步变化。残差小不能证明目标误差小。
+- **说明证据**。明确区分工具实测、独立手算、预计结果和仍未验证的部分。工具拒绝时尊重限制，别把写完脚本或样图看起来正常当成通过。验证充分就交付。
 
 ## 先做最有用的一步
 
@@ -54,4 +63,4 @@ description: 遇到“想做一个”“两个要求冲突”“先试试看”�
 
 遇到“记住”“以后”“再犯”、复发问题或已知方法可能改变决策时，先读 [经验管理](references/experience.md)，实际运行 `list`，对命中项 `show`。按条拆分混合反馈。项目判断、临时偏好留在原范围，扩大前问。已经实测且可复用的通用方法先去除专属信息，再查重、写入、回读并告知。不要把项目指令文件当成通用经验库；无持久化权限就只在本次使用，说明未保存。未经核实不要写入，普通任务无需报告存储状态。
 
-用当前技能目录里 `scripts/experience.py` 的绝对路径。Claude Code 的目录可用 `${CLAUDE_SKILL_DIR}`，其他客户端按实际技能资源目录定位。每次调用都在子命令前带客户端参数，例如 `python -I -X utf8 "<技能目录>/scripts/experience.py" --client claude list`。Codex 用 `codex`，Claude Code 用 `claude`，Antigravity 用 `antigravity`，DeepSeek Harness 用 `dsh`。查索引再按键 `show`，核对适用条件和例外。无本地工具、权限或无法确认客户端时不读其他库，继续能做的工作并说明未保存。
+用当前技能目录里 `scripts/experience.py` 的绝对路径。Claude Code 的目录可用 `${CLAUDE_SKILL_DIR}`，其他客户端按实际技能资源目录定位。每次调用都在子命令前带客户端参数，例如 `python -I -X utf8 "<技能目录>/scripts/experience.py" --client claude list`。Codex 用 `--client codex`，Claude Code 用 `--client claude`，Antigravity 用 `--client antigravity`，DeepSeek Harness 用 `--client dsh`。查索引再按键 `show`，核对适用条件和例外。无本地工具、权限或无法确认客户端时不读其他库，继续能做的工作并说明未保存。

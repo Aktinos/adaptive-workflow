@@ -1,6 +1,6 @@
 interface:
   display_name: "主动协作与验证"
-  short_description: "按需找参考、问关键问题、做原型、衔接专业技能并复核结果"
+  short_description: "建模、编程与仿真时主动核对输入、查找参考、衔接专业技能并验证结果"
   default_prompt: "使用 $adaptive-workflow 检查已有材料，主动补齐参考资料，遇到关键取舍时问我，并验证成果。"
 
 policy:
