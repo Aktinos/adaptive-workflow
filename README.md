@@ -44,6 +44,20 @@ Lauren 建议先把最有意思的那一小段做出来，亲手试几轮。xQc 
 
 仓库里有一组[多轮检查](tests/visual-feedback.md)，可以用来观察助手有没有用上反馈，改过以后还保留了哪些要求。
 
+## 交付前怎样检查
+
+项目已有测试或预览入口时，优先使用项目自己的工具。交付网页时看实际使用宽度下的文字、按钮和图注。交付三维模型时量最终尺寸，同时检查原来要求保持不变的部分。具体做法分成[前端](skills/adaptive-workflow/references/frontend.md)、[建模](skills/adaptive-workflow/references/modeling.md)和[工程检查](skills/adaptive-workflow/references/engineering.md)三份说明。
+
+单文件 HTML 草稿可以用附带的脚本测量。例如标题用了 `h1`，图注用了 `.caption`，从仓库根目录运行以下命令。
+
+```sh
+python -I -X utf8 skills/adaptive-workflow/scripts/layout.py index.html 360 720 --select "h1,.caption"
+```
+
+脚本使用本机的 Chrome、Chromium 或 Edge，需要 Python 3.9 及以上。每个选择器都应命中元素。结果中会列出元素位置和可能的重叠、越界。需要保存预览时加上 `--screenshot preview.png`，已有文件不会被覆盖。
+
+该工具只适用于可信的本地静态样页。测量时页面脚本和外部资源不加载。它无法判断设计是否合适，也不能代替实际操作。依赖外部样式或脚本的页面请用项目原有方式打开。
+
 ## 什么时候需要用户决定
 
 假设你要做一个本地报价工具，两个窗口可以同时编辑同一张报价单。销售希望最后一次保存生效，财务担心价格被覆盖。
