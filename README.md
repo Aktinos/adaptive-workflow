@@ -65,7 +65,7 @@ Codex 用户也可以直接发送以下请求。
 
 如果本机已经安装 [Matt Pocock 的技能](https://github.com/mattpocock/skills)，助手可以在需要时选用 `diagnosing-bugs`、`prototype`、`tdd` 或 `grilling`。例如，重复发生的导入错误适合先做最小复现。只改一个标签通常用不到这些步骤。
 
-[Pstack](https://github.com/cursor/plugins/tree/main/pstack) 的 `reframe` 和 `sharpen` 由用户手动启动。日常工作中，助手会先用简短的例子解释术语、补充验收条件。需要完整工作流时，可以使用原插件提供的命令。
+[Pstack](https://github.com/cursor/plugins/tree/main/pstack) 的 `reframe` 和 `sharpen` 由用户手动启动。日常工作中，助手会先用简短的例子解释术语、补充验收条件。如果值得进一步梳理，助手可以推荐一条带有本次任务摘要的命令。装了官方插件的 Claude Code 用户可以直接发送这条命令，普通的“可以”无法代替[手动调用](https://code.claude.com/docs/en/skills)。
 
 安装包只包含本项目的文件。第三方技能可选，是否调用还取决于客户端权限和任务要求。详见[外部技能衔接](skills/adaptive-workflow/references/companions.md)。
 
