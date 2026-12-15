@@ -1,7 +1,7 @@
 interface:
   display_name: "主动协作与验证"
-  short_description: "自主判断任务、主动澄清关键选择、用证据纠偏并积累可跨项目复用的方法"
-  default_prompt: "使用 $adaptive-workflow 推进任务，主动发现关键取舍，验证并纠偏，复用和保存经验证的通用方法。"
+  short_description: "主动补齐资料、查找参考或制作小样，澄清关键选择并验证结果"
+  default_prompt: "使用 $adaptive-workflow 检查已有材料，主动补齐参考资料，遇到关键取舍时问我，并验证成果。"
 
 policy:
   allow_implicit_invocation: true

@@ -12,7 +12,19 @@ Lauren 建议先把最有意思的那一小段做出来，亲手试几轮。xQc 
 
 仓库把对谈中有关参考资料、快速原型、任务分工和反馈的建议整理成了 [工作规则](skills/adaptive-workflow/SKILL.md)。经验库、版本检查和下面的测试用例是后续独立实现的部分。项目由个人维护，与对谈参与者及其所在机构无隶属关系。
 
-## 一个例子
+## 缺少参考资料时
+
+如果只说“我想建模”，助手需要先弄清你想做什么。知道对象以后，下一步取决于模型的用途。
+
+| 需求 | 助手会怎么做 |
+| --- | --- |
+| 照着家里的台灯做一个模型 | 先看已有照片。如果照片看不到转轴，就请你补一张侧面照。需要等比例还原时，再确认一个实测尺寸 |
+| 按公开型号还原产品 | 查找厂商图纸、规格和实物照片，核对型号与视角，列出用到的来源 |
+| 设计一盏原创阅读灯，没有参考图 | 有生图或建模工具时，先做概念图或草模，比较灯臂结构、收纳方式和外形 |
+
+查找、查看和生成图片需要客户端提供相应工具。Skill 本身不附带搜索引擎或生图模型。生成图可以用来选外形，涉及加工的尺寸仍需查图纸或实测。更多例子见[参考资料与工具选择](skills/adaptive-workflow/references/resources.md)。
+
+## 什么时候需要用户决定
 
 假设你要做一个本地报价工具，两个窗口可以同时编辑同一张报价单。销售希望最后一次保存生效，财务担心价格被覆盖。
 
@@ -35,7 +47,7 @@ Lauren 建议先把最有意思的那一小段做出来，亲手试几轮。xQc 
 | [Google Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | `.agents/skills/` | 在任务中点名，CLI 也可用 `/adaptive-workflow` |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) | `~/.dsh/skills/` | `.dsh/skills/` | `/adaptive-workflow` |
 
-例如，Claude Code 的用户级入口是 `~/.claude/skills/adaptive-workflow/SKILL.md`。如果多个客户端已从 `.agents/skills/` 发现该技能，不要重复安装。使用 2.0 版的用户可在原位置替换技能文件，保留原有数据库和个人配置。
+例如，Claude Code 的用户级入口是 `~/.claude/skills/adaptive-workflow/SKILL.md`。如果多个客户端已从 `.agents/skills/` 发现该技能，不要重复安装。升级时请在原安装位置更新整个技能目录，包括 `references/` 下的新文件，保留原有数据库和个人配置。
 
 Codex 用户也可以直接发送以下请求。
 
@@ -74,4 +86,4 @@ python -I -X utf8 scripts/experience.py --client claude list --all
 python -m unittest discover -s tests -v
 ```
 
-测试使用临时目录，覆盖四端经验库隔离、旧版数据兼容、跨进程读取、并发更新、停用、恢复和删除。测试结果反映脚本行为，模型是否会主动提问还需要在具体任务中观察。
+测试使用临时目录，覆盖四端经验库隔离、旧版数据兼容、跨进程读取、并发更新、停用、恢复和删除。另有一组[对话检查用例](tests/resource-scenarios.md)，可以在新会话里检查助手何时索取材料、何时自行查找或制作参考。
